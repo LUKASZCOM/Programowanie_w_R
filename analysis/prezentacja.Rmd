@@ -1,0 +1,16 @@
+---
+title: "Prezentacja"
+author: "Łukasz Pietrulewicz"
+output: workflowr::wflow_html
+editor_options:
+  chunk_output_type: console
+---
+
+
+Prezentacja o moich pasjach przygotowana w Quarto (plik `prezentacja/slajdy.qmd`).
+
+[Otwórz prezentację](slajdy.html)
+
+<iframe src="slajdy.html" width="100%" height="600" style="border: 1px solid grey;"></iframe>
+
+

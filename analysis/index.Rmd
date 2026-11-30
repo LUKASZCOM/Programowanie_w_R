@@ -1,0 +1,27 @@
+---
+title: "Strona główna"
+site: workflowr::wflow_site
+output:
+  workflowr::wflow_html:
+    toc: false
+editor_options:
+  chunk_output_type: console
+---
+
+## Cześć, jestem Łukasz Pietrulewicz! 
+
+Studiuję Informatykę i Inżynierię Danych na Uniwersytecie Przyrodniczym w Poznaniu.
+
+![Uniwersytet Przyrodniczy w Poznaniu](zdjecia/uczelnia.jpg){width=60%}
+
+## Strona zawiera:
+
+- CV - dane, wykształcenie, umiejętności, doświadczenie
+
+- Analizę danych giełdowych - opis danych, przekształcenia, obliczenia i wizualizacje
+
+- Prezentację - o moich pasjach i zainteresowaniach
+
+### O stronie
+
+Strona została wykonana w pakiecie workflowr, dzięki czemu kod zapisuje się w Gicie i można go odtworzyć.

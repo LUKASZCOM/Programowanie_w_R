@@ -1,0 +1,49 @@
+---
+title: "CV"
+output: workflowr::wflow_html
+editor_options:
+  chunk_output_type: console
+---
+
+![](zdjecia/ja.jpg){width=30%}  
+
+Student Informatyki i Inżynierii Danych na UPP, z doświadczeniem w AI oraz analizie danych (Power BI).
+
+## Podstawowe informacje
+
+- **Imię i nazwisko:** Łukasz Pietrulewicz
+- **Email:** lukasz112004@gmail.com
+- **Miejscowość:** Przeźmierowo
+
+## Wykształcenie
+
+**2026-obecnie**  
+Uniwersytet Przyrodniczy w Poznaniu, kierunek: Informatyka i Inżynieria Danych
+
+**2023-2026**  
+Uniwersytet Ekonomiczny w Poznaniu, kierunek: Informatyka i Ekonometria
+
+**2019-2023**  
+Liceum Ogólnokształcące św. Marii Magdaleny w Poznaniu
+
+**2010-2019**  
+Społeczna Szkoła Podstawowa nr 3 "Dębinka"
+
+
+## Umiejętności 
+
+- **Techniczne:** SQL, Python, Power BI, HTML/CSS, Java, JavaScript, R
+- **Miękkie:** szybka nauka, dobry kontakt z zespołem
+- **Języki:** angielski (C1), niemiecki (B2)
+
+## Doświadczenie
+
+**Enactus Poland | 10.2024-09.2026**  
+- Organizacja konferencji naukowych i wydarzeń
+
+**Buki School | 09.2023-06.2026**  
+- Zajęcia z matematyki dla uczniów szkół średnich
+
+**Scale AI | 10.2024-12.2024**  
+- Kategoryzacja obrazów do trenowania modeli ML
+

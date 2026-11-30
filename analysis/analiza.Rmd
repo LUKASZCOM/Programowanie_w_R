@@ -1,0 +1,262 @@
+---
+title: "Analiza spółek z różnych branż na GPW"
+author: "Łukasz Pietrulewicz"
+date: "2026-11-26"
+output: workflowr::wflow_html
+editor_options:
+  chunk_output_type: console
+---
+
+## Opis danych
+
+### Cel analizy
+
+Celem analizy jest porównanie zmian zachowań cen zamknięcia spółek w branży bankowej, energetycznej i handlowej na przestrzeni lat 2020-2026 (do 25.11). Wybrałem taki okres, ponieważ obejmuje on krach covidowy i cały okres, jak później odbudowywała się gospodarka.
+Prywatnie interesuję się giełdą, a wybór padł na wg mnie jedne z najpotrzebniejszych branż w naszym kraju.
+
+### Pytania badawcze
+
+1) Która branża i która spółka zyskały najbardziej w latach 2020-2026?
+
+2) Jak zmieniały się wyniki z roku na rok i czy wyniki spółek z poszczególnych branż były ze sobą powiązane?
+
+3) Która spółka była najbardziej ryzykowna - miała największe wahania ceny z dnia na dzień?
+
+### Spółki
+
+- **PKO BP (PKO)** - największy bank w Polsce, kontrolowany przez Skarb Państwa
+
+- **Pekao (PEO)** - jeden z największych banków w Polsce, jednym z głównych akcjonariuszy jest PZU
+
+- **Orlen (PKN)** - największy polski koncern paliwowo-energetyczny
+
+- **PGE - Polska Grupa Energetyczna (PGE)** - największy producent prądu w Polsce
+
+- **LPP (LPP)** - polska firma odzieżowa, posiada m.in. Reserved, Cropp, Sinsay
+
+- **Dino (DNP)** - sieć supermarketów, głównie w małych miejscowościach
+
+### Źródło
+
+Dane pochodzą ze strony stooq.pl. Jest to baza notowań dziennych spółek z m.in. GPW. Dane są pobrane w formacie .txt w folderze /data.
+
+### Co zawierają dane
+
+- **`<TICKER>`** - symbol spółki
+- **`<PER>`** - okres jednego wiersza (D = dzień)
+- **`<DATE>`** - data (format RRRRMMDD)
+- **`<TIME>`** - godzina (mamy format dzienny, więc jest wszędzie 0)
+- **`<OPEN>`** - cena otwarcia
+- **`<HIGH>`** - najwyższa cena w ciągu dnia
+- **`<LOW>`** - najniższa cena w ciągu dnia
+- **`<CLOSE>`** - cena zamknięcia
+- **`<VOL>`** - wolumen
+- **`<OPENINT>`** - liczba otwartych pozycji (nie dotyczy akcji)
+
+
+## Dane
+
+### Wczytanie danych
+Wczytujemy dane oraz biblioteki niezbędne do ich przetwarzania.
+```{r wgranie_danych_i_bibliotek, message=FALSE, warning=FALSE} 
+# message=FALSE, warning=FALSE - ukrywają komunikaty, żeby było bardziej estetycznie
+library(dplyr)     # Przekształcenia danych
+library(ggplot2)   # Wykresy
+library(lubridate) # Daty
+
+# Wczytanie plików, wartości są oddzielone przecinkami
+pko <- read.csv("data/pko.txt") # PKO
+peo <- read.csv("data/peo.txt") # Pekao
+pkn <- read.csv("data/pkn.txt") # Orlen
+pge <- read.csv("data/pge.txt") # Polska Grupa Energetyczna
+lpp <- read.csv("data/lpp.txt") # LPP
+dnp <- read.csv("data/dnp.txt") # Dino
+```
+
+### Przygotowanie danych
+Przekształcamy dane, aby nadawały się do późniejszej analizy.
+```{r przeksztalcenie_danych}
+# Łączymy wszystkie tabele w jedną - wiersze jeden pod drugim
+spolki <- bind_rows(pko, peo, pkn, pge, lpp, dnp)
+
+# Zmieniamy nagłówki kolumn, formatujemy datę i wybieramy 3 kolumny, które nas interesują
+spolki <- spolki %>%
+  rename(spolka = X.TICKER., data = X.DATE., zamkniecie = X.CLOSE.) %>%  # Nowe nazwy kolumn
+  mutate(data = ymd(data)) %>%  # Zmieniamy formatowanie dat
+  select(spolka, data, zamkniecie)  # Zostawiamy potrzebne kolumny
+
+# Bierzemy tylko daty od 2020 w górę
+spolki <- spolki %>%
+  filter(data >= as.Date("2020-01-01"))
+
+# Dodajemy kolumnę branża i przyporządkowujemy nasze spółki oraz kolumnę rok
+spolki <- spolki %>%
+  mutate(
+    branza = case_when(
+      spolka %in% c("PKO", "PEO") ~ "Bank",
+      spolka %in% c("PKN", "PGE") ~ "Energetyka",
+      spolka %in% c("LPP", "DNP") ~ "Handel"),
+    rok = year(data))  # Wyciągamy rok z daty
+
+# Dodajemy kolumnę porownanie (% ceny początkowej) oraz zwrot dzienny 
+spolki <- spolki %>%
+  arrange(spolka, data) %>% # Porządkuje dane wg spółki, a potem po dacie
+  group_by(spolka) %>%      # Grupujemy po spółkach
+  mutate(
+    porownanie = zamkniecie / first(zamkniecie) * 100,  # Porównanie konkretnego dnia do pierwszego dnia (02.01.2020)
+    zwrot_dzienny = (zamkniecie / lag(zamkniecie) - 1) * 100) %>% # Porównanie konkretnego dnia do dnia poprzedniego
+  ungroup() # Usuwamy podział na grupy
+
+# Tak wyglądają nasze dane z wykorzystaniem pakietu, który robi ładną tabelę i zaokrągleniem do 2 miejsc po przecinku
+knitr::kable(head(spolki), digits = 2)  
+```
+
+## Podsumowania
+
+### Zwroty roczne
+```{r zwroty_roczne}
+# Zwrot roczny = o ile % zmieniła się cena od pierwszego do ostatniego dnia (w którym była czynna giełda) w danym roku
+zwrot_roczny <- spolki %>%
+  group_by(spolka, branza, rok) %>%   # Grupujemy po parze spółka/rok, a branża po prostu będzie w wynikach
+  summarise(  # Funkcja zwijająca grupę w jeden wiersz
+    zwrot_roczny = (last(zamkniecie) / first(zamkniecie) - 1) * 100,
+    .groups = "drop") # Usuwamy grupowanie
+
+# Tak wygląda struktura tabeli zwrot roczny
+knitr::kable(head(zwrot_roczny, 3), digits = 2)
+```
+
+### Podsumowanie spółek
+```{r podsumowanie}
+# Podsumowanie okresu dla każdej spółki
+podsumowanie <- spolki %>%
+  group_by(spolka, branza) %>%
+  summarise(
+    zwrot_laczny = (last(zamkniecie) / first(zamkniecie) - 1) * 100, # Zmiana ceny między 1 i ostatnim dniem
+    zmiennosc = sd(zwrot_dzienny, na.rm = TRUE), # Odchylenie standardowe = miara ryzyka
+    najgorszy_dzien = min(zwrot_dzienny, na.rm = TRUE), # Największy dzienny spadek w %
+    najlepszy_dzien = max(zwrot_dzienny, na.rm = TRUE), # Największy dzienny wzrost w %
+    .groups = "drop" 
+    ) %>%
+  arrange(desc(zwrot_laczny)) # Sortujemy od największego zysku
+
+# Tak wygląda nasza tabelka
+knitr::kable(podsumowanie, digits = 2)
+
+```
+
+### Podsumowanie branż
+```{r branze}
+# Średnie wyniki branż
+branze <- podsumowanie %>%
+  group_by(branza) %>%
+  summarise(
+    sredni_zwrot = mean(zwrot_laczny), # Średnia zwrotu z każdej branży
+    srednia_zmiennosc = mean(zmiennosc), # Średnia zmienność z każdej branży
+    .groups = "drop"
+  ) %>%
+  arrange(desc(sredni_zwrot))
+
+# Tak wygląda nasza tabela
+knitr::kable(branze, digits = 2)
+```
+
+## Wizualizacje
+
+### Zmiana wartości spółek
+```{r wykres_liniowy, fig.width = 9, fig.height = 5}
+# Wykres liniowy - wartość spółek na przestrzeni lat, start = 100
+ggplot(spolki, aes(x = data, y = porownanie, colour = spolka)) + # Co jest zbiorem danych, co dajemy na osiach
+  geom_line() + # Wykres liniowy
+  geom_hline(yintercept = 100, linetype = "dashed") + # Linia start = 100
+  labs(
+    title  = "Zmiana wartości spółek w latach 2020–2026. Wartość początkowa = 100",
+    x      = "Data",
+    y      = "Wartość (02.01.2020 = 100)",
+    colour = "Spółka"
+  ) +
+  theme_minimal()  # Prosty wygląd
+
+```
+
+Komentarz:
+
+- Wykres pokazuje, ile byłoby warte 100 zł zainwestowane w każdą spółkę 2 stycznia 2020 r. 
+- Po wybuchu pandemii COVID-19 w marcu 2020 r. wszystkie spółki gwałtownie spadły, jednak Dino spadło tylko na chwilę i szybko wróciło do wzrostów.
+- Przez większość czasu to właśnie Dino było liderem i dopiero w połowie 2025 r. jego wartość wyraźnie spadła. 
+- Banki do ok. 05.2023 utrzymywały się w okolicy poziomu startowego, a następnie mocno zyskały i na koniec badanego okresu branża bankowa osiągnęła najlepszy średni wynik. 
+- Najsłabiej radziła sobie branża energetyczna, która trwale przekroczyła poziom 100 dopiero około 04.2025.
+- Spółki z tej samej branży poruszały się bardzo podobnie, a każda inwestycja z początku 2020 r. przyniosłaby zysk.
+
+### Zwroty roczne
+```{r wykres_slupkowy}
+# Wykres słupkowy - zwrot każdej spółki w poszczególnych latach
+ggplot(zwrot_roczny, aes(x = factor(rok), y = zwrot_roczny, fill = spolka)) + # Factor(rok) - nie pomija żadnego roku na osi
+  geom_col(position = "dodge") +  # Słupki obok siebie
+  geom_vline(xintercept = seq(1.5, 6.5, by = 1), colour = "grey") + # Linie oddzielające lata
+  geom_hline(yintercept = 0) + # Linia 0
+  labs(
+    title = "Roczna stopa zwrotu spółek w latach 2020–2026",
+    x     = "Rok",
+    y     = "Zwrot w danym roku w %",
+    fill  = "Spółka"
+  ) +
+  theme_minimal()
+```
+
+Komentarz:
+
+- Najgorszym rokiem był 2022 – prawie wszystkie spółki straciły na wartości.
+- W 2020 r. (krach covidowy) na plusie było tylko Dino (ok. +99%).
+- Najlepsze były lata 2021, 2023 i 2025, w których wszystkie spółki zyskały.
+- Rekordowe wzrosty osiągnęły LPP w 2021 r. (ok. +120%) i Orlen w 2025 r. (ok. +110%).
+- Spółki z branży bankowej oraz energetycznej co roku zmieniały się w tym samym kierunku, co oznacza, że ich wyniki są ze sobą powiązane.
+- W branży handlowej Dino i LPP często zachowywały się odwrotnie, prawdopodobnie dlatego, że sieć spożywcza radzi sobie dobrze także w kryzysie, a ubrania to kwestia drugorzędna.
+
+### Ryzyko spółek
+
+```{r wykres_pudelkowy}
+# Wykres pudełkowy - rozkład dziennych zwrotów każdej spółki
+spolki %>%
+  filter(!is.na(zwrot_dzienny)) %>% # Pomijamy 1 dzień spółek
+  ggplot(aes(x = spolka, y = zwrot_dzienny, fill = branza)) + # Kolor pudełka = branża
+  coord_cartesian(ylim = c(-6, 6)) +  # Pudełka nie były widoczne, więc zawężamy oś Y
+  geom_boxplot() + # Wykres pudełkowy = środkowe 50%
+  labs(
+    title = "Rozkład dziennych zmian ceny spółek",
+    x     = "Spółka",
+    y     = "Zmiana ceny w porównaniu do dnia poprzedniego w %",
+    fill  = "Branża"
+  ) +
+  theme_minimal()
+```
+Komentarz:
+
+- Wykres pokazuje, o ile procent zmieniała się cena każdej spółki względem poprzedniego dnia – im wyższe pudełko, tym większe codzienne wahania.
+- Najbardziej ryzykowną spółką było PGE – jej pudełko jest wyraźnie najwyższe (ok. -1,6% do +1,6%), co potwierdza najwyższa zmienność w tabeli podsumowania.
+- Pozostałe spółki (poza LPP) mają zbliżony poziom ryzyka (typowe wahania ok. od -1,2% do +1,3%), prawdopodobnie dlatego, że wszystkie są dużymi i stabilnymi spółkami.
+- Według odchylenia standardowego LPP jest prawie tak samo ryzykowne jak PGE (2,97 vs. 3,01), co wynika z pojedynczych skrajnych dni.
+- Mediana każdej spółki leży blisko zera, więc w typowym dniu cena zmienia się minimalnie, a duże zmiany zdarzają się rzadziej.
+
+## Wnioski
+
+**1) Która branża i która spółka zyskały najbardziej w latach 2020-2026?**
+
+- Najwięcej zyskała branża bankowa – średnio +286% w latach 2020–2026. 
+- Najlepszą spółką było PKO BP (+301%), tuż przed LPP (+287%) i Pekao (+271%). 
+- Najsłabiej wypadła energetyka (średnio +92%), a najmniej zyskało PGE (+85%). 
+- Każda z analizowanych spółek zakończyła okres na plusie.
+
+**2) Jak zmieniały się wyniki z roku na rok i czy wyniki spółek z poszczególnych branż były ze sobą powiązane?**
+
+- Najgorszym rokiem był 2022, a najlepszymi 2021, 2023 i 2025. 
+- Spółki z branży bankowej oraz energetycznej co roku zmieniały się w tym samym kierunku, natomiast w handlu Dino i LPP często zachowywały się odwrotnie – prawdopodobnie dlatego, że sieć spożywcza lepiej znosi kryzysy niż sprzedaż odzieży.
+
+**3) Która spółka była najbardziej ryzykowna - miała największe wahania ceny z dnia na dzień?**
+
+- Najwyższą zmienność dziennych zwrotów miało PGE (3,01), a za nią LPP (2,97), które zanotowało największy jednodniowy spadek w całej analizie (−35,8%).
+- Najmniej ryzykowne były Orlen (2,20) i PKO BP (2,23).
+
+**Podsumowanie:** 
+
+W badanym okresie większe ryzyko nie przełożyło się na większy zysk – PKO BP osiągnęło najwyższy zwrot przy jednej z najniższych zmienności, a PGE przy najwyższej zmienności zyskało najmniej.

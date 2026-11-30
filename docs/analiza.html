@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="Łukasz Pietrulewicz" />
+
+<meta name="date" content="2026-11-26" />
+
+<title>Analiza spółek z różnych branż na GPW</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/cosmo.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/highlightjs-9.12.0/textmate.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+
+<link rel="icon" href="https://github.com/workflowr/workflowr-assets/raw/main/img/reproducible.png">
+<!-- Add a small amount of space between sections. -->
+<style type="text/css">
+div.section {
+  padding-top: 12px;
+}
+</style>
+
+
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Łukasz Pietrulewicz</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Strona główna</a>
+</li>
+<li>
+  <a href="cv.html">CV</a>
+</li>
+<li>
+  <a href="analiza.html">Analiza danych</a>
+</li>
+<li>
+  <a href="prezentacja.html">Prezentacja</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Analiza spółek z różnych branż na GPW</h1>
+<h4 class="author">Łukasz Pietrulewicz</h4>
+<h4 class="date">2026-11-26</h4>
+
+</div>
+
+
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-report" data-toggle="collapse" data-target="#workflowr-report">
+<span class="glyphicon glyphicon-list" aria-hidden="true"></span>
+workflowr <span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span>
+</button>
+</p>
+<div id="workflowr-report" class="collapse">
+<ul class="nav nav-tabs">
+<li class="active">
+<a data-toggle="tab" href="#summary">Summary</a>
+</li>
+<li>
+<a data-toggle="tab" href="#checks"> Checks <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
+</a>
+</li>
+<li>
+<a data-toggle="tab" href="#versions">Past versions</a>
+</li>
+</ul>
+<div class="tab-content">
+<div id="summary" class="tab-pane fade in active">
+<p>
+<strong>Last updated:</strong> 2026-11-28
+</p>
+<p>
+<strong>Checks:</strong> <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> 7
+<span class="glyphicon glyphicon-exclamation-sign text-danger"
+aria-hidden="true"></span> 0
+</p>
+<p>
+<strong>Knit directory:</strong> <code>projekt_R/</code> <span
+class="glyphicon glyphicon-question-sign" aria-hidden="true"
+title="This is the local directory in which the code in this file was executed.">
+</span>
+</p>
+<p>
+This reproducible <a href="https://rmarkdown.rstudio.com">R Markdown</a>
+analysis was created with <a
+  href="https://github.com/workflowr/workflowr">workflowr</a> (version
+1.7.2). The <em>Checks</em> tab describes the reproducibility checks
+that were applied when the results were created. The <em>Past
+versions</em> tab lists the development history.
+</p>
+<hr>
+</div>
+<div id="checks" class="tab-pane fade">
+<div id="workflowr-checks" class="panel-group">
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRMarkdownfilestronguptodate">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>R Markdown file:</strong> up-to-date
+</a>
+</p>
+</div>
+<div id="strongRMarkdownfilestronguptodate"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great! Since the R Markdown file has been committed to the Git
+repository, you know the exact version of the code that produced these
+results.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongEnvironmentstrongempty">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Environment:</strong> empty </a>
+</p>
+</div>
+<div id="strongEnvironmentstrongempty" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! The global environment was empty. Objects defined in the
+global environment can affect the analysis in your R Markdown file in
+unknown ways. For reproduciblity it’s best to always run the code in an
+empty environment.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSeedstrongcodesetseed20261125code">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Seed:</strong>
+<code>set.seed(20261125)</code> </a>
+</p>
+</div>
+<div id="strongSeedstrongcodesetseed20261125code"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>The command <code>set.seed(20261125)</code> was run prior to running
+the code in the R Markdown file. Setting a seed ensures that any results
+that rely on randomness, e.g. subsampling or permutations, are
+reproducible.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSessioninformationstrongrecorded">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Session information:</strong>
+recorded </a>
+</p>
+</div>
+<div id="strongSessioninformationstrongrecorded"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Recording the operating system, R version, and package
+versions is critical for reproducibility.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongCachestrongnone">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Cache:</strong> none </a>
+</p>
+</div>
+<div id="strongCachestrongnone" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Nice! There were no cached chunks for this analysis, so you can be
+confident that you successfully produced the results during this
+run.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongFilepathsstrongrelative">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>File paths:</strong> relative </a>
+</p>
+</div>
+<div id="strongFilepathsstrongrelative" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Using relative paths to the files within your workflowr
+project makes it easier to run your code on other machines.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrong091ba35">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Repository version:</strong> 091ba35
+</a>
+</p>
+</div>
+<div id="strongRepositoryversionstrong091ba35"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>
+Great! You are using Git for version control. Tracking code development
+and connecting the code version to the results is critical for
+reproducibility.
+</p>
+<p>
+The results in this page were generated with repository version 091ba35.
+See the <em>Past versions</em> tab to see a history of the changes made
+to the R Markdown and HTML files.
+</p>
+<p>
+Note that you need to be careful to ensure that all relevant files for
+the analysis have been committed to Git prior to generating the results
+(you can use <code>wflow_publish</code> or
+<code>wflow_git_commit</code>). workflowr only checks the R Markdown
+file, but you know if there are other scripts or data files that it
+depends on. Below is the status of the Git repository when the results
+were generated:
+</p>
+<pre><code>
+Ignored files:
+    Ignored:    .Rhistory
+    Ignored:    .Rproj.user/
+
+Untracked files:
+    Untracked:  prezentacja/slajdy.html
+
+</code></pre>
+<p>
+Note that any generated files, e.g. HTML, png, CSS, etc., are not
+included in this status report because it is ok for generated content to
+have uncommitted changes.
+</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+</div>
+<div id="versions" class="tab-pane fade">
+<p>
+These are the previous versions of the repository in which changes were
+made to the R Markdown (<code>analysis/analiza.Rmd</code>) and HTML
+(<code>docs/analiza.html</code>) files. If you’ve configured a remote
+Git repository (see <code>?wflow_git_remote</code>), click on the
+hyperlinks in the table below to view the files as they were in that
+past version.
+</p>
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+File
+</th>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+<th>
+Message
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+html
+</td>
+<td>
+6a292ef
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+c5175cd
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+<td>
+Analiza koniec
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+70b3139
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+603ca0f
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+<td>
+popr2
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+6b468d7
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+8398d58
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+<td>
+popr1
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+2392ab5
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+e8c9511
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+<td>
+Czcionka
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+4e17236
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+9f830ee
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+<td>
+Analiz koniec
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+b17bf14
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-27
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+3b0a223
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-27
+</td>
+<td>
+Analiza5
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+539d5bd
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-27
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+aa54487
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-27
+</td>
+<td>
+Analiza4
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+46c5560
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-27
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+8400dcf
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-27
+</td>
+<td>
+Analiza3
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+16b4868
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-27
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+e2fd9ce
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-27
+</td>
+<td>
+Analiza2
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+b6d3f4f
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-27
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+c02eb59
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-27
+</td>
+<td>
+Analiza1
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+84c6e48
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-26
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+a3a0bda
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-26
+</td>
+<td>
+analiza-opis i wgr1
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+b382f09
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-26
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+209add0
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-26
+</td>
+<td>
+analiza-opis i wgr
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+1fe4866
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-26
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+8808784
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-26
+</td>
+<td>
+cv
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+</div>
+</div>
+</div>
+<div id="opis-danych" class="section level2">
+<h2>Opis danych</h2>
+<div id="cel-analizy" class="section level3">
+<h3>Cel analizy</h3>
+<p>Celem analizy jest porównanie zmian zachowań cen zamknięcia spółek w
+branży bankowej, energetycznej i handlowej na przestrzeni lat 2020-2026
+(do 25.11). Wybrałem taki okres, ponieważ obejmuje on krach covidowy i
+cały okres, jak później odbudowywała się gospodarka. Prywatnie
+interesuję się giełdą, a wybór padł na wg mnie jedne z
+najpotrzebniejszych branż w naszym kraju.</p>
+</div>
+<div id="pytania-badawcze" class="section level3">
+<h3>Pytania badawcze</h3>
+<ol style="list-style-type: decimal">
+<li><p>Która branża i która spółka zyskały najbardziej w latach
+2020-2026?</p></li>
+<li><p>Jak zmieniały się wyniki z roku na rok i czy wyniki spółek z
+poszczególnych branż były ze sobą powiązane?</p></li>
+<li><p>Która spółka była najbardziej ryzykowna - miała największe
+wahania ceny z dnia na dzień?</p></li>
+</ol>
+</div>
+<div id="spółki" class="section level3">
+<h3>Spółki</h3>
+<ul>
+<li><p><strong>PKO BP (PKO)</strong> - największy bank w Polsce,
+kontrolowany przez Skarb Państwa</p></li>
+<li><p><strong>Pekao (PEO)</strong> - jeden z największych banków w
+Polsce, jednym z głównych akcjonariuszy jest PZU</p></li>
+<li><p><strong>Orlen (PKN)</strong> - największy polski koncern
+paliwowo-energetyczny</p></li>
+<li><p><strong>PGE - Polska Grupa Energetyczna (PGE)</strong> -
+największy producent prądu w Polsce</p></li>
+<li><p><strong>LPP (LPP)</strong> - polska firma odzieżowa, posiada
+m.in. Reserved, Cropp, Sinsay</p></li>
+<li><p><strong>Dino (DNP)</strong> - sieć supermarketów, głównie w
+małych miejscowościach</p></li>
+</ul>
+</div>
+<div id="źródło" class="section level3">
+<h3>Źródło</h3>
+<p>Dane pochodzą ze strony stooq.pl. Jest to baza notowań dziennych
+spółek z m.in. GPW. Dane są pobrane w formacie .txt w folderze
+/data.</p>
+</div>
+<div id="co-zawierają-dane" class="section level3">
+<h3>Co zawierają dane</h3>
+<ul>
+<li><strong><code>&lt;TICKER&gt;</code></strong> - symbol spółki</li>
+<li><strong><code>&lt;PER&gt;</code></strong> - okres jednego wiersza (D
+= dzień)</li>
+<li><strong><code>&lt;DATE&gt;</code></strong> - data (format
+RRRRMMDD)</li>
+<li><strong><code>&lt;TIME&gt;</code></strong> - godzina (mamy format
+dzienny, więc jest wszędzie 0)</li>
+<li><strong><code>&lt;OPEN&gt;</code></strong> - cena otwarcia</li>
+<li><strong><code>&lt;HIGH&gt;</code></strong> - najwyższa cena w ciągu
+dnia</li>
+<li><strong><code>&lt;LOW&gt;</code></strong> - najniższa cena w ciągu
+dnia</li>
+<li><strong><code>&lt;CLOSE&gt;</code></strong> - cena zamknięcia</li>
+<li><strong><code>&lt;VOL&gt;</code></strong> - wolumen</li>
+<li><strong><code>&lt;OPENINT&gt;</code></strong> - liczba otwartych
+pozycji (nie dotyczy akcji)</li>
+</ul>
+</div>
+</div>
+<div id="dane" class="section level2">
+<h2>Dane</h2>
+<div id="wczytanie-danych" class="section level3">
+<h3>Wczytanie danych</h3>
+<p>Wczytujemy dane oraz biblioteki niezbędne do ich przetwarzania.</p>
+<pre class="r"><code># message=FALSE, warning=FALSE - ukrywają komunikaty, żeby było bardziej estetycznie
+library(dplyr)     # Przekształcenia danych
+library(ggplot2)   # Wykresy
+library(lubridate) # Daty
+
+# Wczytanie plików, wartości są oddzielone przecinkami
+pko &lt;- read.csv(&quot;data/pko.txt&quot;) # PKO
+peo &lt;- read.csv(&quot;data/peo.txt&quot;) # Pekao
+pkn &lt;- read.csv(&quot;data/pkn.txt&quot;) # Orlen
+pge &lt;- read.csv(&quot;data/pge.txt&quot;) # Polska Grupa Energetyczna
+lpp &lt;- read.csv(&quot;data/lpp.txt&quot;) # LPP
+dnp &lt;- read.csv(&quot;data/dnp.txt&quot;) # Dino</code></pre>
+</div>
+<div id="przygotowanie-danych" class="section level3">
+<h3>Przygotowanie danych</h3>
+<p>Przekształcamy dane, aby nadawały się do późniejszej analizy.</p>
+<pre class="r"><code># Łączymy wszystkie tabele w jedną - wiersze jeden pod drugim
+spolki &lt;- bind_rows(pko, peo, pkn, pge, lpp, dnp)
+
+# Zmieniamy nagłówki kolumn, formatujemy datę i wybieramy 3 kolumny, które nas interesują
+spolki &lt;- spolki %&gt;%
+  rename(spolka = X.TICKER., data = X.DATE., zamkniecie = X.CLOSE.) %&gt;%  # Nowe nazwy kolumn
+  mutate(data = ymd(data)) %&gt;%  # Zmieniamy formatowanie dat
+  select(spolka, data, zamkniecie)  # Zostawiamy potrzebne kolumny
+
+# Bierzemy tylko daty od 2020 w górę
+spolki &lt;- spolki %&gt;%
+  filter(data &gt;= as.Date(&quot;2020-01-01&quot;))
+
+# Dodajemy kolumnę branża i przyporządkowujemy nasze spółki oraz kolumnę rok
+spolki &lt;- spolki %&gt;%
+  mutate(
+    branza = case_when(
+      spolka %in% c(&quot;PKO&quot;, &quot;PEO&quot;) ~ &quot;Bank&quot;,
+      spolka %in% c(&quot;PKN&quot;, &quot;PGE&quot;) ~ &quot;Energetyka&quot;,
+      spolka %in% c(&quot;LPP&quot;, &quot;DNP&quot;) ~ &quot;Handel&quot;),
+    rok = year(data))  # Wyciągamy rok z daty
+
+# Dodajemy kolumnę porownanie (% ceny początkowej) oraz zwrot dzienny 
+spolki &lt;- spolki %&gt;%
+  arrange(spolka, data) %&gt;% # Porządkuje dane wg spółki, a potem po dacie
+  group_by(spolka) %&gt;%      # Grupujemy po spółkach
+  mutate(
+    porownanie = zamkniecie / first(zamkniecie) * 100,  # Porównanie konkretnego dnia do pierwszego dnia (02.01.2020)
+    zwrot_dzienny = (zamkniecie / lag(zamkniecie) - 1) * 100) %&gt;% # Porównanie konkretnego dnia do dnia poprzedniego
+  ungroup() # Usuwamy podział na grupy
+
+# Tak wyglądają nasze dane z wykorzystaniem pakietu, który robi ładną tabelę i zaokrągleniem do 2 miejsc po przecinku
+knitr::kable(head(spolki), digits = 2)  </code></pre>
+<table>
+<colgroup>
+<col width="10%" />
+<col width="16%" />
+<col width="16%" />
+<col width="10%" />
+<col width="7%" />
+<col width="16%" />
+<col width="21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">spolka</th>
+<th align="left">data</th>
+<th align="right">zamkniecie</th>
+<th align="left">branza</th>
+<th align="right">rok</th>
+<th align="right">porownanie</th>
+<th align="right">zwrot_dzienny</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">DNP</td>
+<td align="left">2020-01-02</td>
+<td align="right">14.52</td>
+<td align="left">Handel</td>
+<td align="right">2020</td>
+<td align="right">100.00</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">DNP</td>
+<td align="left">2020-01-03</td>
+<td align="right">14.18</td>
+<td align="left">Handel</td>
+<td align="right">2020</td>
+<td align="right">97.66</td>
+<td align="right">-2.34</td>
+</tr>
+<tr class="odd">
+<td align="left">DNP</td>
+<td align="left">2020-01-07</td>
+<td align="right">14.33</td>
+<td align="left">Handel</td>
+<td align="right">2020</td>
+<td align="right">98.69</td>
+<td align="right">1.06</td>
+</tr>
+<tr class="even">
+<td align="left">DNP</td>
+<td align="left">2020-01-08</td>
+<td align="right">14.23</td>
+<td align="left">Handel</td>
+<td align="right">2020</td>
+<td align="right">98.00</td>
+<td align="right">-0.70</td>
+</tr>
+<tr class="odd">
+<td align="left">DNP</td>
+<td align="left">2020-01-09</td>
+<td align="right">14.52</td>
+<td align="left">Handel</td>
+<td align="right">2020</td>
+<td align="right">100.00</td>
+<td align="right">2.04</td>
+</tr>
+<tr class="even">
+<td align="left">DNP</td>
+<td align="left">2020-01-10</td>
+<td align="right">15.05</td>
+<td align="left">Handel</td>
+<td align="right">2020</td>
+<td align="right">103.65</td>
+<td align="right">3.65</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="podsumowania" class="section level2">
+<h2>Podsumowania</h2>
+<div id="zwroty-roczne" class="section level3">
+<h3>Zwroty roczne</h3>
+<pre class="r"><code># Zwrot roczny = o ile % zmieniła się cena od pierwszego do ostatniego dnia (w którym była czynna giełda) w danym roku
+zwrot_roczny &lt;- spolki %&gt;%
+  group_by(spolka, branza, rok) %&gt;%   # Grupujemy po parze spółka/rok, a branża po prostu będzie w wynikach
+  summarise(  # Funkcja zwijająca grupę w jeden wiersz
+    zwrot_roczny = (last(zamkniecie) / first(zamkniecie) - 1) * 100,
+    .groups = &quot;drop&quot;) # Usuwamy grupowanie
+
+# Tak wygląda struktura tabeli zwrot roczny
+knitr::kable(head(zwrot_roczny, 3), digits = 2)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">spolka</th>
+<th align="left">branza</th>
+<th align="right">rok</th>
+<th align="right">zwrot_roczny</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">DNP</td>
+<td align="left">Handel</td>
+<td align="right">2020</td>
+<td align="right">99.31</td>
+</tr>
+<tr class="even">
+<td align="left">DNP</td>
+<td align="left">Handel</td>
+<td align="right">2021</td>
+<td align="right">25.10</td>
+</tr>
+<tr class="odd">
+<td align="left">DNP</td>
+<td align="left">Handel</td>
+<td align="right">2022</td>
+<td align="right">3.59</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="podsumowanie-spółek" class="section level3">
+<h3>Podsumowanie spółek</h3>
+<pre class="r"><code># Podsumowanie okresu dla każdej spółki
+podsumowanie &lt;- spolki %&gt;%
+  group_by(spolka, branza) %&gt;%
+  summarise(
+    zwrot_laczny = (last(zamkniecie) / first(zamkniecie) - 1) * 100, # Zmiana ceny między 1 i ostatnim dniem
+    zmiennosc = sd(zwrot_dzienny, na.rm = TRUE), # Odchylenie standardowe = miara ryzyka
+    najgorszy_dzien = min(zwrot_dzienny, na.rm = TRUE), # Największy dzienny spadek w %
+    najlepszy_dzien = max(zwrot_dzienny, na.rm = TRUE), # Największy dzienny wzrost w %
+    .groups = &quot;drop&quot; 
+    ) %&gt;%
+  arrange(desc(zwrot_laczny)) # Sortujemy od największego zysku
+
+# Tak wygląda nasza tabelka
+knitr::kable(podsumowanie, digits = 2)</code></pre>
+<table>
+<colgroup>
+<col width="9%" />
+<col width="15%" />
+<col width="17%" />
+<col width="13%" />
+<col width="21%" />
+<col width="21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">spolka</th>
+<th align="left">branza</th>
+<th align="right">zwrot_laczny</th>
+<th align="right">zmiennosc</th>
+<th align="right">najgorszy_dzien</th>
+<th align="right">najlepszy_dzien</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">PKO</td>
+<td align="left">Bank</td>
+<td align="right">300.96</td>
+<td align="right">2.23</td>
+<td align="right">-16.82</td>
+<td align="right">13.27</td>
+</tr>
+<tr class="even">
+<td align="left">LPP</td>
+<td align="left">Handel</td>
+<td align="right">287.37</td>
+<td align="right">2.97</td>
+<td align="right">-35.78</td>
+<td align="right">20.53</td>
+</tr>
+<tr class="odd">
+<td align="left">PEO</td>
+<td align="left">Bank</td>
+<td align="right">270.68</td>
+<td align="right">2.38</td>
+<td align="right">-19.59</td>
+<td align="right">17.14</td>
+</tr>
+<tr class="even">
+<td align="left">DNP</td>
+<td align="left">Handel</td>
+<td align="right">153.99</td>
+<td align="right">2.31</td>
+<td align="right">-18.58</td>
+<td align="right">14.20</td>
+</tr>
+<tr class="odd">
+<td align="left">PKN</td>
+<td align="left">Energetyka</td>
+<td align="right">100.04</td>
+<td align="right">2.20</td>
+<td align="right">-9.63</td>
+<td align="right">14.39</td>
+</tr>
+<tr class="even">
+<td align="left">PGE</td>
+<td align="left">Energetyka</td>
+<td align="right">84.73</td>
+<td align="right">3.01</td>
+<td align="right">-19.12</td>
+<td align="right">19.65</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="podsumowanie-branż" class="section level3">
+<h3>Podsumowanie branż</h3>
+<pre class="r"><code># Średnie wyniki branż
+branze &lt;- podsumowanie %&gt;%
+  group_by(branza) %&gt;%
+  summarise(
+    sredni_zwrot = mean(zwrot_laczny), # Średnia zwrotu z każdej branży
+    srednia_zmiennosc = mean(zmiennosc), # Średnia zmienność z każdej branży
+    .groups = &quot;drop&quot;
+  ) %&gt;%
+  arrange(desc(sredni_zwrot))
+
+# Tak wygląda nasza tabela
+knitr::kable(branze, digits = 2)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">branza</th>
+<th align="right">sredni_zwrot</th>
+<th align="right">srednia_zmiennosc</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Bank</td>
+<td align="right">285.82</td>
+<td align="right">2.30</td>
+</tr>
+<tr class="even">
+<td align="left">Handel</td>
+<td align="right">220.68</td>
+<td align="right">2.64</td>
+</tr>
+<tr class="odd">
+<td align="left">Energetyka</td>
+<td align="right">92.38</td>
+<td align="right">2.60</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="wizualizacje" class="section level2">
+<h2>Wizualizacje</h2>
+<div id="zmiana-wartości-spółek" class="section level3">
+<h3>Zmiana wartości spółek</h3>
+<pre class="r"><code># Wykres liniowy - wartość spółek na przestrzeni lat, start = 100
+ggplot(spolki, aes(x = data, y = porownanie, colour = spolka)) + # Co jest zbiorem danych, co dajemy na osiach
+  geom_line() + # Wykres liniowy
+  geom_hline(yintercept = 100, linetype = &quot;dashed&quot;) + # Linia start = 100
+  labs(
+    title  = &quot;Zmiana wartości spółek w latach 2020–2026. Wartość początkowa = 100&quot;,
+    x      = &quot;Data&quot;,
+    y      = &quot;Wartość (02.01.2020 = 100)&quot;,
+    colour = &quot;Spółka&quot;
+  ) +
+  theme_minimal()  # Prosty wygląd</code></pre>
+<p><img src="figure/analiza.Rmd/wykres_liniowy-1.png" alt="" width="864" style="display: block; margin: auto;" /></p>
+<p>
+<button type="button" class="btn btn-default btn-xs btn-workflowr btn-workflowr-fig" data-toggle="collapse" data-target="#fig-wykres_liniowy-1">
+Past versions of wykres_liniowy-1.png
+</button>
+</p>
+<div id="fig-wykres_liniowy-1" class="collapse">
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+6a292ef
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+</tr>
+<tr>
+<td>
+4e17236
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Komentarz:</p>
+<ul>
+<li>Wykres pokazuje, ile byłoby warte 100 zł zainwestowane w każdą
+spółkę 2 stycznia 2020 r.</li>
+<li>Po wybuchu pandemii COVID-19 w marcu 2020 r. wszystkie spółki
+gwałtownie spadły, jednak Dino spadło tylko na chwilę i szybko wróciło
+do wzrostów.</li>
+<li>Przez większość czasu to właśnie Dino było liderem i dopiero w
+połowie 2025 r. jego wartość wyraźnie spadła.</li>
+<li>Banki do ok. 05.2023 utrzymywały się w okolicy poziomu startowego, a
+następnie mocno zyskały i na koniec badanego okresu branża bankowa
+osiągnęła najlepszy średni wynik.</li>
+<li>Najsłabiej radziła sobie branża energetyczna, która trwale
+przekroczyła poziom 100 dopiero około 04.2025.</li>
+<li>Spółki z tej samej branży poruszały się bardzo podobnie, a każda
+inwestycja z początku 2020 r. przyniosłaby zysk.</li>
+</ul>
+</div>
+<div id="zwroty-roczne-1" class="section level3">
+<h3>Zwroty roczne</h3>
+<pre class="r"><code># Wykres słupkowy - zwrot każdej spółki w poszczególnych latach
+ggplot(zwrot_roczny, aes(x = factor(rok), y = zwrot_roczny, fill = spolka)) + # Factor(rok) - nie pomija żadnego roku na osi
+  geom_col(position = &quot;dodge&quot;) +  # Słupki obok siebie
+  geom_vline(xintercept = seq(1.5, 6.5, by = 1), colour = &quot;grey&quot;) + # Linie oddzielające lata
+  geom_hline(yintercept = 0) + # Linia 0
+  labs(
+    title = &quot;Roczna stopa zwrotu spółek w latach 2020–2026&quot;,
+    x     = &quot;Rok&quot;,
+    y     = &quot;Zwrot w danym roku w %&quot;,
+    fill  = &quot;Spółka&quot;
+  ) +
+  theme_minimal()</code></pre>
+<p><img src="figure/analiza.Rmd/wykres_slupkowy-1.png" alt="" width="672" style="display: block; margin: auto;" /></p>
+<p>
+<button type="button" class="btn btn-default btn-xs btn-workflowr btn-workflowr-fig" data-toggle="collapse" data-target="#fig-wykres_slupkowy-1">
+Past versions of wykres_slupkowy-1.png
+</button>
+</p>
+<div id="fig-wykres_slupkowy-1" class="collapse">
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+4e17236
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Komentarz:</p>
+<ul>
+<li>Najgorszym rokiem był 2022 – prawie wszystkie spółki straciły na
+wartości.</li>
+<li>W 2020 r. (krach covidowy) na plusie było tylko Dino (ok.
++99%).</li>
+<li>Najlepsze były lata 2021, 2023 i 2025, w których wszystkie spółki
+zyskały.</li>
+<li>Rekordowe wzrosty osiągnęły LPP w 2021 r. (ok. +120%) i Orlen w 2025
+r. (ok. +110%).</li>
+<li>Spółki z branży bankowej oraz energetycznej co roku zmieniały się w
+tym samym kierunku, co oznacza, że ich wyniki są ze sobą powiązane.</li>
+<li>W branży handlowej Dino i LPP często zachowywały się odwrotnie,
+prawdopodobnie dlatego, że sieć spożywcza radzi sobie dobrze także w
+kryzysie, a ubrania to kwestia drugorzędna.</li>
+</ul>
+</div>
+<div id="ryzyko-spółek" class="section level3">
+<h3>Ryzyko spółek</h3>
+<pre class="r"><code># Wykres pudełkowy - rozkład dziennych zwrotów każdej spółki
+spolki %&gt;%
+  filter(!is.na(zwrot_dzienny)) %&gt;% # Pomijamy 1 dzień spółek
+  ggplot(aes(x = spolka, y = zwrot_dzienny, fill = branza)) + # Kolor pudełka = branża
+  coord_cartesian(ylim = c(-6, 6)) +  # Pudełka nie były widoczne, więc zawężamy oś Y
+  geom_boxplot() + # Wykres pudełkowy = środkowe 50%
+  labs(
+    title = &quot;Rozkład dziennych zmian ceny spółek&quot;,
+    x     = &quot;Spółka&quot;,
+    y     = &quot;Zmiana ceny w porównaniu do dnia poprzedniego w %&quot;,
+    fill  = &quot;Branża&quot;
+  ) +
+  theme_minimal()</code></pre>
+<p><img src="figure/analiza.Rmd/wykres_pudelkowy-1.png" alt="" width="672" style="display: block; margin: auto;" /></p>
+<p>
+<button type="button" class="btn btn-default btn-xs btn-workflowr btn-workflowr-fig" data-toggle="collapse" data-target="#fig-wykres_pudelkowy-1">
+Past versions of wykres_pudelkowy-1.png
+</button>
+</p>
+<div id="fig-wykres_pudelkowy-1" class="collapse">
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+4e17236
+</td>
+<td>
+Lukasz Pietrulewicz
+</td>
+<td>
+2026-11-28
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Komentarz:</p>
+<ul>
+<li>Wykres pokazuje, o ile procent zmieniała się cena każdej spółki
+względem poprzedniego dnia – im wyższe pudełko, tym większe codzienne
+wahania.</li>
+<li>Najbardziej ryzykowną spółką było PGE – jej pudełko jest wyraźnie
+najwyższe (ok. -1,6% do +1,6%), co potwierdza najwyższa zmienność w
+tabeli podsumowania.</li>
+<li>Pozostałe spółki (poza LPP) mają zbliżony poziom ryzyka (typowe
+wahania ok. od -1,2% do +1,3%), prawdopodobnie dlatego, że wszystkie są
+dużymi i stabilnymi spółkami.</li>
+<li>Według odchylenia standardowego LPP jest prawie tak samo ryzykowne
+jak PGE (2,97 vs. 3,01), co wynika z pojedynczych skrajnych dni.</li>
+<li>Mediana każdej spółki leży blisko zera, więc w typowym dniu cena
+zmienia się minimalnie, a duże zmiany zdarzają się rzadziej.</li>
+</ul>
+</div>
+</div>
+<div id="wnioski" class="section level2">
+<h2>Wnioski</h2>
+<p><strong>1) Która branża i która spółka zyskały najbardziej w latach
+2020-2026?</strong></p>
+<ul>
+<li>Najwięcej zyskała branża bankowa – średnio +286% w latach
+2020–2026.</li>
+<li>Najlepszą spółką było PKO BP (+301%), tuż przed LPP (+287%) i Pekao
+(+271%).</li>
+<li>Najsłabiej wypadła energetyka (średnio +92%), a najmniej zyskało PGE
+(+85%).</li>
+<li>Każda z analizowanych spółek zakończyła okres na plusie.</li>
+</ul>
+<p><strong>2) Jak zmieniały się wyniki z roku na rok i czy wyniki spółek
+z poszczególnych branż były ze sobą powiązane?</strong></p>
+<ul>
+<li>Najgorszym rokiem był 2022, a najlepszymi 2021, 2023 i 2025.</li>
+<li>Spółki z branży bankowej oraz energetycznej co roku zmieniały się w
+tym samym kierunku, natomiast w handlu Dino i LPP często zachowywały się
+odwrotnie – prawdopodobnie dlatego, że sieć spożywcza lepiej znosi
+kryzysy niż sprzedaż odzieży.</li>
+</ul>
+<p><strong>3) Która spółka była najbardziej ryzykowna - miała największe
+wahania ceny z dnia na dzień?</strong></p>
+<ul>
+<li>Najwyższą zmienność dziennych zwrotów miało PGE (3,01), a za nią LPP
+(2,97), które zanotowało największy jednodniowy spadek w całej analizie
+(−35,8%).</li>
+<li>Najmniej ryzykowne były Orlen (2,20) i PKO BP (2,23).</li>
+</ul>
+<p><strong>Podsumowanie:</strong></p>
+<p>W badanym okresie większe ryzyko nie przełożyło się na większy zysk –
+PKO BP osiągnęło najwyższy zwrot przy jednej z najniższych zmienności, a
+PGE przy najwyższej zmienności zyskało najmniej.</p>
+<br>
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-sessioninfo" data-toggle="collapse" data-target="#workflowr-sessioninfo" style="display: block;">
+<span class="glyphicon glyphicon-wrench" aria-hidden="true"></span>
+Session information
+</button>
+</p>
+<div id="workflowr-sessioninfo" class="collapse">
+<pre class="r"><code>sessionInfo()</code></pre>
+<pre><code>R version 4.5.1 (2025-06-13 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 11 x64 (build 26200)
+
+Matrix products: default
+  LAPACK version 3.12.1
+
+locale:
+[1] LC_COLLATE=Polish_Poland.utf8  LC_CTYPE=Polish_Poland.utf8   
+[3] LC_MONETARY=Polish_Poland.utf8 LC_NUMERIC=C                  
+[5] LC_TIME=Polish_Poland.utf8    
+
+time zone: Europe/Warsaw
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] lubridate_1.9.5 ggplot2_4.0.4   dplyr_1.2.1     workflowr_1.7.2
+
+loaded via a namespace (and not attached):
+ [1] gtable_0.3.6       jsonlite_2.0.0     compiler_4.5.1     promises_1.5.0    
+ [5] tidyselect_1.2.1   Rcpp_1.1.2         stringr_1.6.0      git2r_0.36.2      
+ [9] callr_3.8.0        later_1.4.8        jquerylib_0.1.4    scales_1.4.0      
+[13] yaml_2.3.12        fastmap_1.2.0      R6_2.6.1           labeling_0.4.3    
+[17] generics_0.1.4     knitr_1.52         tibble_3.3.1       rprojroot_2.1.1   
+[21] RColorBrewer_1.1-3 bslib_0.12.0       pillar_1.11.1      rlang_1.3.0       
+[25] cachem_1.1.0       stringi_1.8.9      httpuv_1.6.17      xfun_0.62         
+[29] S7_1.0.0           getPass_0.2-4      fs_2.1.0           sass_0.4.10       
+[33] otel_0.3.0         timechange_0.4.0   cli_3.6.6          withr_3.0.3       
+[37] magrittr_2.0.5     grid_4.5.1         digest_0.6.39      processx_3.10.0   
+[41] rstudioapi_0.19.0  lifecycle_1.0.5    vctrs_0.7.3        evaluate_1.0.5    
+[45] glue_1.8.1         farver_2.1.2       whisker_0.4.1      rmarkdown_2.32    
+[49] httr_1.4.9         tools_4.5.1        pkgconfig_2.0.3    htmltools_0.5.9   </code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- Adjust MathJax settings so that all math formulae are shown using
+TeX fonts only; see
+https://docs.mathjax.org/en/latest/web/configuration.html. This will make
+the presentation more consistent at the cost of the webpage sometimes
+taking slightly longer to load. Note that this only works because the
+footer is added to webpages before the MathJax javascript. -->
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": { availableFonts: ["TeX"] }
+  });
+</script>
+
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
