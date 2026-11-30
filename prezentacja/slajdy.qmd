@@ -1,0 +1,179 @@
+---
+title: "Moje pasje"
+author: "Łukasz Pietrulewicz"
+
+format:
+  revealjs:
+    embed-resources: true
+    slide-number: true
+---
+## O mnie
+
+:::: {.columns}
+
+::: {.column width="60%"}
+- Nazywam się Łukasz Pietrulewicz
+- Jestem studentem Informatyki i Inżynierii Danych na Uniwersytecie Przyrodniczym w Poznaniu
+- Ta prezentacja ma na celu zaprezentować moje pasje i zainteresowania
+:::
+
+::: {.column width="40%"}
+![](zdj/ja.jpg)
+:::
+
+::::
+
+## Muzyka
+
+- Przez dużą część mojego życia grałem na pianinie
+- W wolnym czasie słucham muzyki pop oraz rapu
+- Byłem na kilku festiwalach m.in. na SBM Festiwal
+
+:::: {.columns}
+
+::: {.column width="50%"}
+![Moje top 6 na Spotify](zdj/spotify.png){height=340}
+:::
+
+::: {.column width="50%"}
+![](zdj/pianino.jpg){height=340}
+:::
+
+::::
+
+## Numizmatyka
+
+:::: {.columns}
+
+::: {.column width="40%"}
+- Kolekcjonuję od 6 lat
+- Początek: 2 klasery monet PRL od dziadka
+- Ok. 500 sztuk monet z różnych epok i krajów
+
+![](zdj/monety.jpg){height=220}
+:::
+
+::: {.column width="60%"}
+```{r monety}
+#| echo: false # Ukrywa kod, żeby był tylko wynik
+#| fig-width: 6
+#| fig-height: 6.5
+library(ggplot2)
+
+kolekcja <- data.frame(
+  kraj  = c("Polska", "Anglia", "Australia", "Francja"),
+  liczba = c(350, 20, 40, 50)
+)
+
+ggplot(kolekcja, aes(x = reorder(kraj, liczba), y = liczba)) + # Sortuje słupki od najmniejszego do największego
+  geom_col(fill = "gold") + 
+  coord_flip() + # Poziome słupki
+  labs(title = "Moja kolekcja monet wg krajów", x = NULL, y = "Liczba monet") +
+  theme_minimal(base_size = 20)    # Większa czcionka, żeby było czytelniej
+```
+:::
+
+::::
+
+## Sport {.smaller}
+
+:::: {.columns}
+
+::: {.column width="45%"}
+- Biegam od 6 lat
+- 4 półmaratony
+- Wicemistrz Wielkopolski w biegach przełajowych
+- Kibicuję Realowi Madryt
+
+:::
+
+::: {.column width="55%"}
+```{r}
+#| echo: false
+#| fig-width: 6
+#| fig-height: 3.3
+
+library(ggplot2)
+
+polmaratony <- data.frame(
+  bieg     = c("2023", "2024", "2025", "2026"),
+  czas     = c(109, 102, 94, 89), # Czas w min
+  etykieta = c("1:49", "1:42", "1:34", "1:29") # Etykiety nad słupkami
+)
+
+ggplot(polmaratony, aes(x = factor(bieg, levels = bieg), y = czas)) + # Sortowanie, tak jak dane były wpisane, a nie alfabetycznie
+  geom_col(fill = "lightblue") +
+  geom_text(aes(label = etykieta), vjust = -0.5, size = 5) + # Czasy ponad słupkami
+  scale_y_continuous(expand = expansion(mult = c(0, 0.2))) + # Miejsce nad słupkami, żeby etykiety się mieściły
+  labs(title = "Moje czasy w półmaratonach", x = NULL, y = "Czas w min") +
+  theme_minimal(base_size = 16)
+```
+
+
+:::
+
+::::
+
+:::: {.columns}
+
+::: {.column width="50%"}
+![](zdj/bieganie.jpg){height=240}
+:::
+
+::: {.column width="50%"}
+![](zdj/real.jpg){height=240}
+:::
+
+::::
+
+## Giełda {.smaller}
+
+:::: {.columns}
+
+::: {.column width="40%"}
+- Od kilku lat handluję na giełdzie
+- Analizuję spółki i na tej podstawie dokonuję zakupów
+- Więcej w zakładce **Analiza danych**
+
+![](zdj/gielda.jpg){height=260}
+:::
+
+::: {.column width="60%"}
+```{r}
+#| echo: false
+#| fig-width: 6
+#| fig-height: 5
+
+library(ggplot2)
+
+# Łączny zwrot spółek 2020-2026
+zwroty <- data.frame(
+  spolka = c("PKO BP", "LPP", "Pekao", "Dino", "Orlen", "PGE"),
+  zwrot  = c(301, 287, 271, 154, 100, 85)   # Wyniki w %
+)
+
+ggplot(zwroty, aes(x = reorder(spolka, zwrot), y = zwrot)) + # Sortowanie od największego zwrotu
+  geom_col(fill = "darkgreen") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.25))) + # Dodanie miejsca na etykiety
+  geom_text(aes(label = paste0("+", zwrot, "%")), hjust = -0.1, size = 5) + # Wartość obok słupka
+  coord_flip() + # Słupki poziome
+  labs(title = "Ile zyskałoby 100 zł z 2.01.2020?", x = NULL, y = "Zwrot w %") +
+  theme_minimal(base_size = 16)
+```
+:::
+
+::::
+
+## Co łączy moje pasje?
+
+- **Muzyka** – regularne ćwiczenie i wytrwałość
+- **Numizmatyka** – historia, cierpliwość i analiza wartości
+- **Sport** – wytrzymałość i mierzenie postępów
+- **Giełda** – analiza danych i odpowiedzialność za decyzje
+
+<br>
+
+**Wspólny mianownik:** cierpliwość, regularność i wyciąganie wniosków z danych
+
+
+## Dziękuję za uwagę! {.center}
